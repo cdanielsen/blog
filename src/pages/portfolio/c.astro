@@ -1,0 +1,98 @@
+---
+// OPTION C — Spec sheet: each project is a grid panel with a terminal-style
+// spec list, a checklist of highlights and Lighthouse score gauges.
+import Layout from "../../layouts/Layout.astro"
+import GifStandIn from "../../components/mock/GifStandIn.astro"
+import { PROJECTS } from "../../components/mock/projects"
+
+const LH = ["perf", "a11y", "best", "seo"]
+---
+
+<Layout title="Portfolio">
+  <section class="portfolio">
+    <h1 class="label">// portfolio</h1>
+    {PROJECTS.map((p, i) => (
+      <article class="panel grid-panel">
+        <GifStandIn name={p.name} hue={p.hue} class="frame" />
+        <div class="spec">
+          <p class="idx">{String(i + 1).padStart(2, "0")} / {String(PROJECTS.length).padStart(2, "0")}</p>
+          <h2>{p.name}</h2>
+          <p class="blurb">{p.blurb}</p>
+          <dl>
+            <dt>stack</dt><dd>{p.stack.join(", ")}</dd>
+            <dt>ships</dt>
+            <dd>
+              <ul class="checks">
+                {p.highlights.filter((h) => !h.startsWith("Lighthouse")).map((h) => <li>{h}</li>)}
+              </ul>
+            </dd>
+            <dt>links</dt>
+            <dd class="links">
+              <a class="text-link" href={p.live}>{new URL(p.live).hostname}</a>
+              {p.source && <a class="text-link" href={p.source}>github</a>}
+            </dd>
+          </dl>
+          {p.lighthouse && (
+            <div class="lh" aria-label="Lighthouse scores">
+              {p.lighthouse.map((s, j) => (
+                <div class="gauge" style={`--s:${s}`}>
+                  <span class="ring"><b>{s}</b></span>
+                  <small>{LH[j]}</small>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </article>
+    ))}
+  </section>
+</Layout>
+
+<style>
+  .portfolio { margin-top: 56px; }
+  .label { margin-bottom: 40px; }
+  .panel {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 32px;
+    padding: 28px;
+    margin-bottom: 28px;
+    background-color: var(--bg);
+  }
+  .panel :global(.frame) { align-self: start; }
+  .idx { margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--accent); letter-spacing: 0.1em; }
+  h2 { margin: 2px 0 6px; font-size: 26px; }
+  .blurb { margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+  dl {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 6px 12px;
+    margin: 0 0 18px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  dt { color: var(--muted); }
+  dt::after { content: ":"; }
+  dd { margin: 0; }
+  .checks { margin: 0; padding: 0; list-style: none; }
+  .checks li::before { content: "✓ "; color: var(--accent); }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .lh { display: flex; gap: 18px; }
+  .gauge { display: grid; justify-items: center; gap: 4px; }
+  .ring {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side, var(--bg) 82%, transparent 83%),
+      conic-gradient(var(--accent) calc(var(--s) * 1%), var(--rule) 0);
+  }
+  .ring b { font-family: var(--font-mono); font-size: 13px; }
+  .gauge small { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  @media (max-width: 640px) {
+    .panel { grid-template-columns: 1fr; padding: 20px; }
+    .panel :global(.frame) { width: 160px; }
+  }
+</style>

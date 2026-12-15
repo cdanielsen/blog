@@ -1,0 +1,65 @@
+---
+// OPTION B — Card grid: two-up cards, recording on top, hashtag highlights.
+import Layout from "../../layouts/Layout.astro"
+import GifStandIn from "../../components/mock/GifStandIn.astro"
+import { PROJECTS } from "../../components/mock/projects"
+---
+
+<Layout title="Portfolio">
+  <section class="portfolio">
+    <h1 class="label">// portfolio</h1>
+    <div class="grid">
+      {PROJECTS.map((p) => (
+        <a class="card" href={p.live}>
+          <div class="screen grid-panel">
+            <GifStandIn name={p.name} hue={p.hue} class="frame" />
+          </div>
+          <div class="head">
+            <h2>{p.name}</h2>
+            <span class="arrow" aria-hidden="true">↗</span>
+          </div>
+          <p class="blurb">{p.blurb}</p>
+          <p class="tags">
+            {p.highlights.map((h) => <span>#{h.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "")}</span>)}
+          </p>
+        </a>
+      ))}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .portfolio { margin-top: 56px; }
+  .label { margin-bottom: 40px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px 32px;
+  }
+  .screen {
+    display: grid;
+    place-items: center;
+    padding: 28px 0;
+    margin-bottom: 18px;
+    transition: border-color 0.15s;
+  }
+  .screen :global(.frame) { width: 52%; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
+  .card:hover .screen { border-color: var(--accent); }
+  .head { display: flex; justify-content: space-between; align-items: baseline; }
+  h2 { margin: 0; font-size: 22px; }
+  .arrow { font-family: var(--font-mono); color: var(--muted); }
+  .card:hover h2, .card:hover .arrow { color: var(--accent); }
+  .blurb { margin: 6px 0 12px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+  }
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
