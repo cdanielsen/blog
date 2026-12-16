@@ -69,7 +69,7 @@ const formatDate = (iso: string) =>
             <h2>
               <a href={p.live}>{p.name}</a>
             </h2>
-            <p class="blurb">{p.blurb}</p>
+            <p class="blurb" set:html={p.blurb} />
 
             <dl>
               <dt>stack</dt>

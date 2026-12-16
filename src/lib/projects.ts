@@ -2,6 +2,7 @@ import type { Measurement } from "./lighthouse"
 
 export type Project = {
   name: string
+  /** One or two sentences. HTML is allowed, e.g. a link with class="text-link". */
   blurb: string
   live: string
   source: string
@@ -28,7 +29,7 @@ export const PROJECTS: Project[] = [
   {
     name: "next-passphrase",
     blurb:
-      "Long, random passphrases that are easy to remember, rolled in your browser from the EFF wordlist, with how long they'd take to crack and an optional AI mnemonic.",
+      "Create a long random passphrase, rolled in your browser. Optional AI generated mnemonic.",
     live: "https://next-passphrase.netlify.app",
     source: "https://github.com/cdanielsen/next-passphrase",
     stack: ["react", "typescript", "vite", "netlify functions"],
@@ -51,7 +52,7 @@ export const PROJECTS: Project[] = [
   {
     name: "conspirafy",
     blurb:
-      "Type a claim and watch a split-flap board flip it into cOnSpIrAcY cAsE. A web front end for my conspirafy npm package.",
+      'Your outlandish claims would be taken more seriously in cOnSpIrACy cASe. A web frontend for the companion <a class="text-link" href="https://www.npmjs.com/package/conspirafy">npm package</a>.',
     live: "https://conspirafy.netlify.app",
     source: "https://github.com/cdanielsen/conspirafy-web",
     stack: ["react", "typescript", "vite"],
@@ -74,7 +75,7 @@ export const PROJECTS: Project[] = [
   {
     name: "celebrity-bowl",
     blurb:
-      "The party game of names (a.k.a. Fishbowl), played on one phone passed around the room. Everyone adds their names from their own phone by QR code: no accounts, no server.",
+      "The party game of names, played on one phone passed around. No accounts, no server.",
     live: "https://celebrity-bowl.netlify.app",
     source: "https://github.com/cdanielsen/celebrity",
     stack: ["svelte", "typescript", "vite"],
