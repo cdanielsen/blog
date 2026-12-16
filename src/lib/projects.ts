@@ -1,0 +1,98 @@
+import type { Measurement } from "./lighthouse"
+
+export type Project = {
+  name: string
+  /** One or two sentences. HTML is allowed, e.g. a link with class="text-link". */
+  blurb: string
+  live: string
+  source: string
+  stack: string[]
+  features: string[]
+  /**
+   * Saved Lighthouse scores (0–100) and JS size, measured on SAVED_DATE.
+   * Production builds replace them with live PageSpeed Insights values: see
+   * lighthouse.ts.
+   */
+  saved: Measurement
+  /**
+   * Basename of the recording and poster in public/portfolio/. Apps with a
+   * light theme also have a `<media>-light` pair, shown in light mode.
+   */
+  media: string
+  hasLightMedia?: boolean
+}
+
+/** When the saved measurements below were taken */
+export const SAVED_DATE = "2026-12-16"
+
+export const PROJECTS: Project[] = [
+  {
+    name: "next-passphrase",
+    blurb:
+      "Create a long random passphrase, rolled in your browser. Optional AI generated mnemonic.",
+    live: "https://next-passphrase.netlify.app",
+    source: "https://github.com/cdanielsen/next-passphrase",
+    stack: ["react", "typescript", "vite", "netlify functions"],
+    features: [
+      "Installable PWA, works offline",
+      "Crack-time estimate per word count",
+      "Light / dark / auto, plus accent colors",
+    ],
+    saved: {
+      scores: {
+        performance: 100,
+        accessibility: 100,
+        bestPractices: 100,
+        seo: 91,
+      },
+      jsKB: 116,
+    },
+    media: "next-passphrase",
+  },
+  {
+    name: "conspirafy",
+    blurb:
+      'Your outlandish claims would be taken more seriously in cOnSpIrACy cASe. A web frontend for the companion <a class="text-link" href="https://www.npmjs.com/package/conspirafy">npm package</a>.',
+    live: "https://conspirafy.netlify.app",
+    source: "https://github.com/cdanielsen/conspirafy-web",
+    stack: ["react", "typescript", "vite"],
+    features: [
+      "Installable PWA, works offline",
+      "Shareable links to a board",
+      "Respects reduced motion",
+    ],
+    saved: {
+      scores: {
+        performance: 100,
+        accessibility: 100,
+        bestPractices: 100,
+        seo: 100,
+      },
+      jsKB: 71,
+    },
+    media: "conspirafy",
+  },
+  {
+    name: "celebrity-bowl",
+    blurb:
+      "The party game of names, played on one phone passed around. No accounts, no server.",
+    live: "https://celebrity-bowl.netlify.app",
+    source: "https://github.com/cdanielsen/celebrity",
+    stack: ["svelte", "typescript", "vite"],
+    features: [
+      "Installable PWA, works offline",
+      "Phone-to-phone by QR code, no backend",
+      "Survives a refresh or a locked phone",
+    ],
+    saved: {
+      scores: {
+        performance: 100,
+        accessibility: 100,
+        bestPractices: 100,
+        seo: 100,
+      },
+      jsKB: 40,
+    },
+    media: "celebrity-bowl",
+  },
+]

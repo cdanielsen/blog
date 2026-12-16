@@ -1,0 +1,286 @@
+---
+import Layout from "../layouts/Layout.astro"
+import { getMeasurements, reportUrl } from "../lib/lighthouse"
+import { PROJECTS, SAVED_DATE } from "../lib/projects"
+
+const results = await getMeasurements(
+  PROJECTS.map((p) => ({
+    url: p.live,
+    saved: p.saved,
+    savedDate: SAVED_DATE,
+  }))
+)
+
+const formatDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  })
+---
+
+<Layout
+  title="Portfolio"
+  description="Small web apps I've built: what they do, what they're made with and how they score."
+>
+  <section class="portfolio">
+    <h1 class="label">// portfolio</h1>
+
+    {PROJECTS.map((p, i) => {
+      const { scores: lh, jsKB, date } = results[i]
+      const measured = `Lighthouse (mobile), ${formatDate(date)}`
+      const scores = [
+        ["perf", "Performance", lh.performance],
+        ["a11y", "Accessibility", lh.accessibility],
+        ["best", "Best practices", lh.bestPractices],
+        ["seo", "SEO", lh.seo],
+      ] as const
+      const scoresLabel = scores.map(([, full, s]) => `${full} ${s}`).join(", ")
+      return (
+        <article class="panel grid-panel">
+          <div class="device">
+            <video
+              class="screen"
+              poster={`/portfolio/${p.media}.webp`}
+              data-poster-light={
+                p.hasLightMedia ? `/portfolio/${p.media}-light.webp` : undefined
+              }
+              width="390"
+              height="844"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              aria-label={`Screen recording of ${p.name} in use`}
+            >
+              {p.hasLightMedia && (
+                <source
+                  media="(prefers-color-scheme: light)"
+                  src={`/portfolio/${p.media}-light.mp4`}
+                  type="video/mp4"
+                />
+              )}
+              <source src={`/portfolio/${p.media}.mp4`} type="video/mp4" />
+            </video>
+          </div>
+          <div class="spec">
+            <h2>
+              <a href={p.live}>{p.name}</a>
+            </h2>
+            <p class="blurb" set:html={p.blurb} />
+
+            <dl>
+              <dt>stack</dt>
+              <dd>{p.stack.join(", ")}</dd>
+
+              <dt>features</dt>
+              <dd>
+                <ul class="checks">
+                  {p.features.map((h) => (
+                    <li>{h}</li>
+                  ))}
+                </ul>
+              </dd>
+
+              <dt>js</dt>
+              <dd title={`JavaScript transferred on load. ${measured}`}>
+                {jsKB} kB
+              </dd>
+
+              <dt>links</dt>
+              <dd class="links">
+                <a class="text-link" href={p.live}>
+                  Live site
+                </a>
+                <a class="text-link" href={p.source}>
+                  Source
+                </a>
+              </dd>
+            </dl>
+
+            <a
+              class="lh"
+              href={reportUrl(p.live)}
+              title={`${measured}. Full report on PageSpeed Insights`}
+              aria-label={`${measured}: ${scoresLabel}. Open the full report on PageSpeed Insights`}
+            >
+              {scores.map(([short, full, score]) => (
+                <span class="score" style={`--s:${score}`} aria-hidden="true">
+                  <span class="ring">
+                    <b>{score}</b>
+                  </span>
+                  <small title={full}>{short}</small>
+                </span>
+              ))}
+            </a>
+          </div>
+        </article>
+      )
+    })}
+  </section>
+</Layout>
+
+<script>
+  // Recordings autoplay muted, like a GIF. With reduced motion requested,
+  // hold them on the poster frame and give them controls instead.
+  // Apps with a light theme have a light recording: its <source> is picked by
+  // media query on load; the poster and a live theme change are handled here.
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)")
+  const light = matchMedia("(prefers-color-scheme: light)")
+  const videos = document.querySelectorAll<HTMLVideoElement>("video.screen")
+
+  const play = (v: HTMLVideoElement) => {
+    v.controls = reduce.matches
+    if (reduce.matches) v.pause()
+    else v.play().catch(() => {})
+  }
+
+  const setPoster = (v: HTMLVideoElement) => {
+    const lightPoster = v.dataset.posterLight
+    if (!lightPoster) return
+    v.dataset.posterDark ??= v.poster
+    v.poster = light.matches ? lightPoster : v.dataset.posterDark
+  }
+
+  for (const v of videos) {
+    setPoster(v)
+    play(v)
+  }
+  reduce.addEventListener("change", () => videos.forEach(play))
+  light.addEventListener("change", () => {
+    for (const v of videos) {
+      if (!v.dataset.posterLight) continue
+      setPoster(v)
+      v.load() // re-picks the <source> for the new color scheme
+      play(v)
+    }
+  })
+</script>
+
+<style>
+  .portfolio {
+    margin-top: 56px;
+  }
+  .label {
+    margin-bottom: 40px;
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 32px;
+    padding: 28px;
+    margin-bottom: 28px;
+  }
+  /* A dark bezel in both themes, so dark-only apps read as a phone screen
+     on the light theme rather than a dark block */
+  .device {
+    align-self: start;
+    padding: 6px;
+    background: #050507;
+    border: 1px solid var(--rule);
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  }
+  .screen {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 390 / 844;
+    background: #0b0b0f;
+  }
+  h2 {
+    margin: 0 0 6px;
+    font-size: 26px;
+  }
+  h2 a:hover,
+  h2 a:focus-visible {
+    color: var(--accent);
+  }
+  .blurb {
+    margin: 0 0 16px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  dl {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 6px 12px;
+    margin: 0 0 20px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  dt {
+    color: var(--muted);
+  }
+  dt::after {
+    content: ":";
+  }
+  dd {
+    margin: 0;
+  }
+  .checks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .checks li {
+    padding-left: 1.4em;
+    text-indent: -1.4em;
+  }
+  .checks li::before {
+    content: "✓ ";
+    color: var(--accent);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  /* The rings are one link to the live report */
+  .lh {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .score {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+  }
+  .lh:hover .ring b,
+  .lh:focus-visible .ring b {
+    color: var(--accent);
+  }
+  .ring {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side, var(--bg) 82%, transparent 83%),
+      conic-gradient(var(--accent) calc(var(--s) * 1%), var(--rule) 0);
+  }
+  .ring b {
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .lh small {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  @media (max-width: 640px) {
+    .panel {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 20px;
+    }
+    .device {
+      width: 170px;
+    }
+  }
+</style>
