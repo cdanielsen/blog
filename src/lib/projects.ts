@@ -47,7 +47,6 @@ export const PROJECTS: Project[] = [
       jsKB: 116,
     },
     media: "next-passphrase",
-    hasLightMedia: true,
   },
   {
     name: "conspirafy",
