@@ -1,19 +1,16 @@
 ---
 import Layout from "../layouts/Layout.astro"
 import { LIGHTHOUSE_NOTE, PROJECTS } from "../lib/projects"
-
-const pad = (n: number) => String(n).padStart(2, "0")
-const host = (url: string) => new URL(url).hostname
 ---
 
 <Layout
   title="Portfolio"
-  description="Small web apps I've built, with what they ship and how they score."
+  description="Small web apps I've built: what they do, what they're made with and how they score."
 >
   <section class="portfolio">
     <h1 class="label">// portfolio</h1>
 
-    {PROJECTS.map((p, i) => {
+    {PROJECTS.map((p) => {
       const scores =
         p.lighthouse &&
         ([
@@ -24,23 +21,33 @@ const host = (url: string) => new URL(url).hostname
         ] as const)
       return (
         <article class="panel grid-panel">
-          <video
-            class="screen"
-            src={`/portfolio/${p.media}.mp4`}
-            poster={`/portfolio/${p.media}.webp`}
-            width="390"
-            height="844"
-            autoplay
-            muted
-            loop
-            playsinline
-            preload="metadata"
-            aria-label={`Screen recording of ${p.name} in use`}
-          />
+          <div class="device">
+            <video
+              class="screen"
+              poster={`/portfolio/${p.media}.webp`}
+              data-poster-light={
+                p.hasLightMedia ? `/portfolio/${p.media}-light.webp` : undefined
+              }
+              width="390"
+              height="844"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              aria-label={`Screen recording of ${p.name} in use`}
+            >
+              {p.hasLightMedia && (
+                <source
+                  media="(prefers-color-scheme: light)"
+                  src={`/portfolio/${p.media}-light.mp4`}
+                  type="video/mp4"
+                />
+              )}
+              <source src={`/portfolio/${p.media}.mp4`} type="video/mp4" />
+            </video>
+          </div>
           <div class="spec">
-            <p class="idx">
-              {pad(i + 1)} / {pad(PROJECTS.length)}
-            </p>
             <h2>
               <a href={p.live}>{p.name}</a>
             </h2>
@@ -50,10 +57,10 @@ const host = (url: string) => new URL(url).hostname
               <dt>stack</dt>
               <dd>{p.stack.join(", ")}</dd>
 
-              <dt>ships</dt>
+              <dt>features</dt>
               <dd>
                 <ul class="checks">
-                  {p.highlights.map((h) => (
+                  {p.features.map((h) => (
                     <li>{h}</li>
                   ))}
                 </ul>
@@ -69,13 +76,11 @@ const host = (url: string) => new URL(url).hostname
               <dt>links</dt>
               <dd class="links">
                 <a class="text-link" href={p.live}>
-                  {host(p.live)}
+                  Live site
                 </a>
-                {p.links?.map(({ label, href }) => (
-                  <a class="text-link" href={href}>
-                    {label}
-                  </a>
-                ))}
+                <a class="text-link" href={p.source}>
+                  Source
+                </a>
               </dd>
             </dl>
 
@@ -105,17 +110,38 @@ const host = (url: string) => new URL(url).hostname
 <script>
   // Recordings autoplay muted, like a GIF. With reduced motion requested,
   // hold them on the poster frame and give them controls instead.
+  // Apps with a light theme have a light recording: its <source> is picked by
+  // media query on load; the poster and a live theme change are handled here.
   const reduce = matchMedia("(prefers-reduced-motion: reduce)")
+  const light = matchMedia("(prefers-color-scheme: light)")
   const videos = document.querySelectorAll<HTMLVideoElement>("video.screen")
-  const apply = () => {
-    for (const v of videos) {
-      v.controls = reduce.matches
-      if (reduce.matches) v.pause()
-      else v.play().catch(() => {})
-    }
+
+  const play = (v: HTMLVideoElement) => {
+    v.controls = reduce.matches
+    if (reduce.matches) v.pause()
+    else v.play().catch(() => {})
   }
-  apply()
-  reduce.addEventListener("change", apply)
+
+  const setPoster = (v: HTMLVideoElement) => {
+    const lightPoster = v.dataset.posterLight
+    if (!lightPoster) return
+    v.dataset.posterDark ??= v.poster
+    v.poster = light.matches ? lightPoster : v.dataset.posterDark
+  }
+
+  for (const v of videos) {
+    setPoster(v)
+    play(v)
+  }
+  reduce.addEventListener("change", () => videos.forEach(play))
+  light.addEventListener("change", () => {
+    for (const v of videos) {
+      if (!v.dataset.posterLight) continue
+      setPoster(v)
+      v.load() // re-picks the <source> for the new color scheme
+      play(v)
+    }
+  })
 </script>
 
 <style>
@@ -132,24 +158,24 @@ const host = (url: string) => new URL(url).hostname
     padding: 28px;
     margin-bottom: 28px;
   }
+  /* A dark bezel in both themes, so dark-only apps read as a phone screen
+     on the light theme rather than a dark block */
+  .device {
+    align-self: start;
+    padding: 6px;
+    background: #050507;
+    border: 1px solid var(--rule);
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  }
   .screen {
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 390 / 844;
-    align-self: start;
-    background: var(--surface);
-    border: 1px solid var(--rule);
-  }
-  .idx {
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 0.1em;
-    color: var(--accent);
+    background: #0b0b0f;
   }
   h2 {
-    margin: 2px 0 6px;
+    margin: 0 0 6px;
     font-size: 26px;
   }
   h2 a:hover,
@@ -164,7 +190,7 @@ const host = (url: string) => new URL(url).hostname
   }
   dl {
     display: grid;
-    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-columns: 80px minmax(0, 1fr);
     gap: 6px 12px;
     margin: 0 0 20px;
     font-family: var(--font-mono);
@@ -244,7 +270,7 @@ const host = (url: string) => new URL(url).hostname
       grid-template-columns: minmax(0, 1fr);
       padding: 20px;
     }
-    .screen {
+    .device {
       width: 170px;
     }
   }
