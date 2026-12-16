@@ -1,3 +1,5 @@
+import type { LighthouseScores } from "./lighthouse"
+
 export type Project = {
   name: string
   blurb: string
@@ -5,13 +7,11 @@ export type Project = {
   source: string
   stack: string[]
   features: string[]
-  /** Lighthouse category scores, 0–100 */
-  lighthouse?: {
-    performance: number
-    accessibility: number
-    bestPractices: number
-    seo: number
-  }
+  /**
+   * Saved Lighthouse scores (0–100), measured on SAVED_DATE. Production builds
+   * replace them with live PageSpeed Insights scores: see lighthouse.ts.
+   */
+  lighthouse: LighthouseScores
   /** Plain measurements, shown as text (not scores) */
   metrics?: string[]
   /**
@@ -22,8 +22,8 @@ export type Project = {
   hasLightMedia?: boolean
 }
 
-/** When and how the Lighthouse scores and metrics below were measured */
-export const LIGHTHOUSE_NOTE = "Lighthouse 13, mobile, December 2026"
+/** When the saved Lighthouse scores and the metrics below were measured */
+export const SAVED_DATE = "2026-12-16"
 
 export const PROJECTS: Project[] = [
   {

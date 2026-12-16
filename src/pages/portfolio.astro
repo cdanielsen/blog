@@ -1,6 +1,30 @@
 ---
 import Layout from "../layouts/Layout.astro"
-import { LIGHTHOUSE_NOTE, PROJECTS } from "../lib/projects"
+import { getScores, reportUrl } from "../lib/lighthouse"
+import { PROJECTS, SAVED_DATE } from "../lib/projects"
+
+const results = await getScores(
+  PROJECTS.map((p) => ({
+    url: p.live,
+    saved: p.lighthouse,
+    savedDate: SAVED_DATE,
+  }))
+)
+
+const formatDate = (iso: string) =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  })
+
+// One footnote date: the live date if any app was fetched live in this build
+const live = results.filter((r) => r.source === "live")
+const saved = formatDate(SAVED_DATE)
+const note = live.length
+  ? `Lighthouse scores from PageSpeed Insights (mobile), ${formatDate(live[0].date)}${live.length < results.length ? ` (others ${saved})` : ""}. JS sizes measured ${saved}.`
+  : `Lighthouse scores (mobile) and JS sizes measured ${saved}.`
 ---
 
 <Layout
@@ -10,15 +34,15 @@ import { LIGHTHOUSE_NOTE, PROJECTS } from "../lib/projects"
   <section class="portfolio">
     <h1 class="label">// portfolio</h1>
 
-    {PROJECTS.map((p) => {
-      const scores =
-        p.lighthouse &&
-        ([
-          ["perf", "Performance", p.lighthouse.performance],
-          ["a11y", "Accessibility", p.lighthouse.accessibility],
-          ["best", "Best practices", p.lighthouse.bestPractices],
-          ["seo", "SEO", p.lighthouse.seo],
-        ] as const)
+    {PROJECTS.map((p, i) => {
+      const lh = results[i].scores
+      const scores = [
+        ["perf", "Performance", lh.performance],
+        ["a11y", "Accessibility", lh.accessibility],
+        ["best", "Best practices", lh.bestPractices],
+        ["seo", "SEO", lh.seo],
+      ] as const
+      const scoresLabel = scores.map(([, full, s]) => `${full} ${s}`).join(", ")
       return (
         <article class="panel grid-panel">
           <div class="device">
@@ -84,26 +108,29 @@ import { LIGHTHOUSE_NOTE, PROJECTS } from "../lib/projects"
               </dd>
             </dl>
 
-            {scores && (
-              <ul class="lh" aria-label="Lighthouse scores">
-                {scores.map(([short, full, score]) => (
-                  <li style={`--s:${score}`}>
-                    <span class="ring">
-                      <b>{score}</b>
-                    </span>
-                    <small>
-                      <abbr title={full}>{short}</abbr>
-                    </small>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <a
+              class="lh"
+              href={reportUrl(p.live)}
+              aria-label={`Lighthouse: ${scoresLabel}. Open the full report on PageSpeed Insights`}
+            >
+              {scores.map(([short, full, score]) => (
+                <span class="score" style={`--s:${score}`} aria-hidden="true">
+                  <span class="ring">
+                    <b>{score}</b>
+                  </span>
+                  <small title={full}>{short}</small>
+                </span>
+              ))}
+              <span class="report" aria-hidden="true">
+                report ↗
+              </span>
+            </a>
           </div>
         </article>
       )
     })}
 
-    <p class="note">Scores and metrics: {LIGHTHOUSE_NOTE}.</p>
+    <p class="note">{note}</p>
   </section>
 </Layout>
 
@@ -223,17 +250,31 @@ import { LIGHTHOUSE_NOTE, PROJECTS } from "../lib/projects"
     flex-wrap: wrap;
     gap: 4px 16px;
   }
+  /* The rings are one link to the live report */
   .lh {
-    display: flex;
+    display: inline-flex;
+    align-items: flex-start;
     gap: 18px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
-  .lh li {
+  .score {
     display: grid;
     justify-items: center;
     gap: 4px;
+  }
+  .report {
+    align-self: center;
+    margin-top: -16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .lh:hover .report,
+  .lh:focus-visible .report {
+    color: var(--accent);
+  }
+  .lh:hover .ring b,
+  .lh:focus-visible .ring b {
+    color: var(--accent);
   }
   .ring {
     display: grid;
@@ -255,9 +296,6 @@ import { LIGHTHOUSE_NOTE, PROJECTS } from "../lib/projects"
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--muted);
-  }
-  abbr {
-    text-decoration: none;
   }
   .note {
     margin: 8px 0 0;
