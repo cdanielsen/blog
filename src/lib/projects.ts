@@ -1,4 +1,4 @@
-import type { LighthouseScores } from "./lighthouse"
+import type { Measurement } from "./lighthouse"
 
 export type Project = {
   name: string
@@ -8,12 +8,11 @@ export type Project = {
   stack: string[]
   features: string[]
   /**
-   * Saved Lighthouse scores (0–100), measured on SAVED_DATE. Production builds
-   * replace them with live PageSpeed Insights scores: see lighthouse.ts.
+   * Saved Lighthouse scores (0–100) and JS size, measured on SAVED_DATE.
+   * Production builds replace them with live PageSpeed Insights values: see
+   * lighthouse.ts.
    */
-  lighthouse: LighthouseScores
-  /** Plain measurements, shown as text (not scores) */
-  metrics?: string[]
+  saved: Measurement
   /**
    * Basename of the recording and poster in public/portfolio/. Apps with a
    * light theme also have a `<media>-light` pair, shown in light mode.
@@ -22,7 +21,7 @@ export type Project = {
   hasLightMedia?: boolean
 }
 
-/** When the saved Lighthouse scores and the metrics below were measured */
+/** When the saved measurements below were taken */
 export const SAVED_DATE = "2026-12-16"
 
 export const PROJECTS: Project[] = [
@@ -38,13 +37,15 @@ export const PROJECTS: Project[] = [
       "Crack-time estimate per word count",
       "Light / dark / auto, plus accent colors",
     ],
-    lighthouse: {
-      performance: 100,
-      accessibility: 100,
-      bestPractices: 100,
-      seo: 91,
+    saved: {
+      scores: {
+        performance: 100,
+        accessibility: 100,
+        bestPractices: 100,
+        seo: 91,
+      },
+      jsKB: 116,
     },
-    metrics: ["JS 116 kB gzipped"],
     media: "next-passphrase",
     hasLightMedia: true,
   },
@@ -60,13 +61,15 @@ export const PROJECTS: Project[] = [
       "Shareable links to a board",
       "Respects reduced motion",
     ],
-    lighthouse: {
-      performance: 100,
-      accessibility: 100,
-      bestPractices: 100,
-      seo: 100,
+    saved: {
+      scores: {
+        performance: 100,
+        accessibility: 100,
+        bestPractices: 100,
+        seo: 100,
+      },
+      jsKB: 71,
     },
-    metrics: ["JS 71 kB gzipped"],
     media: "conspirafy",
   },
   {
@@ -81,13 +84,15 @@ export const PROJECTS: Project[] = [
       "Phone-to-phone by QR code, no backend",
       "Survives a refresh or a locked phone",
     ],
-    lighthouse: {
-      performance: 100,
-      accessibility: 100,
-      bestPractices: 100,
-      seo: 100,
+    saved: {
+      scores: {
+        performance: 100,
+        accessibility: 100,
+        bestPractices: 100,
+        seo: 100,
+      },
+      jsKB: 40,
     },
-    metrics: ["JS 40 kB gzipped"],
     media: "celebrity-bowl",
   },
 ]

@@ -1,12 +1,12 @@
 ---
 import Layout from "../layouts/Layout.astro"
-import { getScores, reportUrl } from "../lib/lighthouse"
+import { getMeasurements, reportUrl } from "../lib/lighthouse"
 import { PROJECTS, SAVED_DATE } from "../lib/projects"
 
-const results = await getScores(
+const results = await getMeasurements(
   PROJECTS.map((p) => ({
     url: p.live,
-    saved: p.lighthouse,
+    saved: p.saved,
     savedDate: SAVED_DATE,
   }))
 )
@@ -18,13 +18,6 @@ const formatDate = (iso: string) =>
     day: "numeric",
     timeZone: "UTC",
   })
-
-// One footnote date: the live date if any app was fetched live in this build
-const live = results.filter((r) => r.source === "live")
-const saved = formatDate(SAVED_DATE)
-const note = live.length
-  ? `Lighthouse scores from PageSpeed Insights (mobile), ${formatDate(live[0].date)}${live.length < results.length ? ` (others ${saved})` : ""}. JS sizes measured ${saved}.`
-  : `Lighthouse scores (mobile) and JS sizes measured ${saved}.`
 ---
 
 <Layout
@@ -35,7 +28,8 @@ const note = live.length
     <h1 class="label">// portfolio</h1>
 
     {PROJECTS.map((p, i) => {
-      const lh = results[i].scores
+      const { scores: lh, jsKB, date } = results[i]
+      const measured = `Lighthouse (mobile), ${formatDate(date)}`
       const scores = [
         ["perf", "Performance", lh.performance],
         ["a11y", "Accessibility", lh.accessibility],
@@ -90,12 +84,10 @@ const note = live.length
                 </ul>
               </dd>
 
-              {p.metrics && (
-                <>
-                  <dt>metrics</dt>
-                  <dd>{p.metrics.join(" · ")}</dd>
-                </>
-              )}
+              <dt>js</dt>
+              <dd title={`JavaScript transferred on load. ${measured}`}>
+                {jsKB} kB
+              </dd>
 
               <dt>links</dt>
               <dd class="links">
@@ -111,8 +103,8 @@ const note = live.length
             <a
               class="lh"
               href={reportUrl(p.live)}
-              title="Full Lighthouse report on PageSpeed Insights"
-              aria-label={`Lighthouse: ${scoresLabel}. Open the full report on PageSpeed Insights`}
+              title={`${measured}. Full report on PageSpeed Insights`}
+              aria-label={`${measured}: ${scoresLabel}. Open the full report on PageSpeed Insights`}
             >
               {scores.map(([short, full, score]) => (
                 <span class="score" style={`--s:${score}`} aria-hidden="true">
@@ -127,8 +119,6 @@ const note = live.length
         </article>
       )
     })}
-
-    <p class="note">{note}</p>
   </section>
 </Layout>
 
@@ -282,12 +272,6 @@ const note = live.length
     font-size: 10px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--muted);
-  }
-  .note {
-    margin: 8px 0 0;
-    font-family: var(--font-mono);
-    font-size: 12px;
     color: var(--muted);
   }
   @media (max-width: 640px) {

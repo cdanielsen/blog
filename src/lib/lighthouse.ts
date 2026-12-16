@@ -1,14 +1,15 @@
 /**
- * Lighthouse scores for the portfolio page.
+ * Lighthouse scores and JS size for the portfolio page.
  *
  * Production builds on Netlify (CONTEXT=production) ask the PageSpeed Insights
- * API for each app's current mobile scores. Every other build (deploy previews,
- * branch deploys, local dev) uses the scores saved in projects.ts, so only
- * merges to the production branch call the API. Set PSI_FETCH=1 to fetch in
- * any build, or PSI_FETCH=0 to never fetch.
+ * API for each app's current mobile scores and how much JavaScript its live
+ * site transfers. Every other build (deploy previews, branch deploys, local
+ * dev) uses the values saved in projects.ts, so only merges to the production
+ * branch call the API. Set PSI_FETCH=1 to fetch in any build, or PSI_FETCH=0
+ * to never fetch.
  *
  * Any failure (network, timeout, quota, odd response) falls back to the saved
- * scores for that app, with a warning in the build log: the build never fails
+ * values for that app, with a warning in the build log: the build never fails
  * because of PageSpeed Insights.
  *
  * PSI_API_KEY (a Netlify environment variable) is needed in practice: keyless
@@ -22,11 +23,16 @@ export type LighthouseScores = {
   seo: number
 }
 
-export type ScoreResult = {
+export type Measurement = {
   scores: LighthouseScores
+  /** JavaScript transferred when the page loads, in kB (compressed) */
+  jsKB: number
+}
+
+export type MeasurementResult = Measurement & {
   /** "live": fetched from PageSpeed Insights in this build */
   source: "live" | "saved"
-  /** When the scores were measured, as YYYY-MM-DD */
+  /** When it was measured, as YYYY-MM-DD */
   date: string
 }
 
@@ -55,7 +61,7 @@ const shouldFetch = () => {
   return process.env.CONTEXT === "production"
 }
 
-async function fetchScores(url: string): Promise<LighthouseScores> {
+async function fetchMeasurement(url: string): Promise<Measurement> {
   const params = new URLSearchParams({ url, strategy: "mobile" })
   for (const c of Object.values(CATEGORIES)) params.append("category", c)
   const key = process.env.PSI_API_KEY
@@ -73,7 +79,8 @@ async function fetchScores(url: string): Promise<LighthouseScores> {
     )
   }
   const json = await res.json()
-  const categories = json?.lighthouseResult?.categories ?? {}
+  const result = json?.lighthouseResult
+  const categories = result?.categories ?? {}
 
   const scores = {} as LighthouseScores
   for (const [name, id] of Object.entries(CATEGORIES)) {
@@ -83,18 +90,27 @@ async function fetchScores(url: string): Promise<LighthouseScores> {
     }
     scores[name as keyof LighthouseScores] = Math.round(score * 100)
   }
-  return scores
+
+  // The "resource-summary" audit totals transfer sizes by resource type
+  const items = result?.audits?.["resource-summary"]?.details?.items ?? []
+  const bytes = items.find(
+    (i: { resourceType?: string }) => i.resourceType === "script"
+  )?.transferSize
+  if (typeof bytes !== "number" || bytes <= 0) {
+    throw new Error("no script transfer size in the response")
+  }
+  return { scores, jsKB: Math.round(bytes / 1024) }
 }
 
 /**
- * Scores for each URL, fetched in parallel where this build fetches, otherwise
- * (or on failure) the saved ones.
+ * A measurement for each URL, fetched in parallel where this build fetches,
+ * otherwise (or on failure) the saved one.
  */
-export async function getScores(
-  apps: { url: string; saved: LighthouseScores; savedDate: string }[]
-): Promise<ScoreResult[]> {
-  const saved = (a: (typeof apps)[number]): ScoreResult => ({
-    scores: a.saved,
+export async function getMeasurements(
+  apps: { url: string; saved: Measurement; savedDate: string }[]
+): Promise<MeasurementResult[]> {
+  const saved = (a: (typeof apps)[number]): MeasurementResult => ({
+    ...a.saved,
     source: "saved",
     date: a.savedDate,
   })
@@ -102,16 +118,16 @@ export async function getScores(
 
   const today = new Date().toISOString().slice(0, 10)
   return Promise.all(
-    apps.map(async (a): Promise<ScoreResult> => {
+    apps.map(async (a): Promise<MeasurementResult> => {
       try {
-        const scores = await fetchScores(a.url)
+        const m = await fetchMeasurement(a.url)
         console.log(
-          `[lighthouse] ${a.url}: ${Object.values(scores).join(" / ")}`
+          `[lighthouse] ${a.url}: ${Object.values(m.scores).join(" / ")}, JS ${m.jsKB} kB`
         )
-        return { scores, source: "live", date: today }
+        return { ...m, source: "live", date: today }
       } catch (err) {
         console.warn(
-          `[lighthouse] ${a.url}: using saved scores (${(err as Error).message})`
+          `[lighthouse] ${a.url}: using saved values (${(err as Error).message})`
         )
         return saved(a)
       }
