@@ -100,7 +100,7 @@ const formatDate = (iso: string) =>
               <dd>
                 <ul class="checks">
                   {p.features.map((h) => (
-                    <li>{h}</li>
+                    <li set:html={h} />
                   ))}
                 </ul>
               </dd>
