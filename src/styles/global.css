@@ -6,15 +6,20 @@
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/700.css";
 
-/* Dark is the default; light follows the visitor's system setting. */
+/* Theme: follows the visitor's system setting, unless they pick one with the
+   header toggle (stored in localStorage and set as <html data-theme> by an
+   inline script in BaseHead before first paint). Colors are light-dark()
+   pairs, resolved against the root's color-scheme. */
 :root {
-  --bg: #0b0b0f;
-  --text: #ececf1;
-  --muted: #8b8b9e;
-  --rule: #26262f;
-  --accent: #ff2a6d;
-  --surface: #1a0b2e;
-  --grid: rgba(255, 42, 109, 0.09);
+  color-scheme: light dark;
+
+  --bg: light-dark(#ffffff, #0b0b0f);
+  --text: light-dark(#0b0b0f, #ececf1);
+  --muted: light-dark(#5c5c6e, #8b8b9e);
+  --rule: light-dark(#e3e3ea, #26262f);
+  --accent: light-dark(#c2185b, #ff2a6d);
+  --surface: light-dark(#f4f0fa, #1a0b2e);
+  --grid: light-dark(rgba(194, 24, 91, 0.07), rgba(255, 42, 109, 0.09));
 
   /* Code blocks stay dark in both themes */
   --code-bg: #1a0b2e;
@@ -28,21 +33,12 @@
   --measure: 760px;
   --gutter: 24px;
   --notch: 28px;
-
-  color-scheme: dark;
 }
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #ffffff;
-    --text: #0b0b0f;
-    --muted: #5c5c6e;
-    --rule: #e3e3ea;
-    --accent: #c2185b;
-    --surface: #f4f0fa;
-    --grid: rgba(194, 24, 91, 0.07);
-    color-scheme: light;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 *,

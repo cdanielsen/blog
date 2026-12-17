@@ -18,10 +18,15 @@ export type Project = {
   /**
    * Basename of the files in public/portfolio/: `<media>.mp4` (phone
    * recording, 390×844), `<media>.webp` (its poster) and `<media>-wide.webp`
-   * (a 1280×800 desktop screenshot shown behind it). Apps with a light theme
-   * can also have a `<media>-light` recording and poster, shown in light mode.
+   * (a 1280×800 desktop screenshot shown behind it).
    */
   media: string
+  /**
+   * The app has a light theme, and `<media>-light.mp4`, `<media>-light.webp`
+   * and `<media>-wide-light.webp` show it. In light mode the page uses them,
+   * with a light browser frame and phone bezel; without them the app stays
+   * dark, in dark frames, in both themes.
+   */
   hasLightMedia?: boolean
 }
 
@@ -50,6 +55,7 @@ export const PROJECTS: Project[] = [
       jsKB: 116,
     },
     media: "next-passphrase",
+    hasLightMedia: true,
   },
   {
     name: "conspirafy",
@@ -73,6 +79,7 @@ export const PROJECTS: Project[] = [
       jsKB: 71,
     },
     media: "conspirafy",
+    hasLightMedia: true,
   },
   {
     name: "celebrity-bowl",
@@ -96,5 +103,6 @@ export const PROJECTS: Project[] = [
       jsKB: 40,
     },
     media: "celebrity-bowl",
+    hasLightMedia: true,
   },
 ]
