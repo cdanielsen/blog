@@ -1,5 +1,6 @@
 ---
 import { SITE, SOCIAL_LINKS } from "../consts"
+import SocialIcon from "./SocialIcon.astro"
 ---
 
 <footer class="site-footer">
@@ -8,8 +9,10 @@ import { SITE, SOCIAL_LINKS } from "../consts"
       © {new Date().getFullYear()} {SITE.author}
     </span>
     <nav aria-label="Elsewhere">
-      {SOCIAL_LINKS.map(({ label, href }) => (
-        <a href={href}>{label}</a>
+      {SOCIAL_LINKS.map(({ label, href, icon }) => (
+        <a href={href} aria-label={label} title={label}>
+          <SocialIcon name={icon} />
+        </a>
       ))}
     </nav>
   </div>
@@ -28,6 +31,7 @@ import { SITE, SOCIAL_LINKS } from "../consts"
     flex-wrap: wrap;
     gap: 12px 16px;
     justify-content: space-between;
+    align-items: center;
     font-family: var(--font-mono);
     font-size: 12px;
     color: var(--muted);
@@ -35,9 +39,15 @@ import { SITE, SOCIAL_LINKS } from "../consts"
   nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 18px;
+    gap: 4px 20px;
   }
-  a:hover {
+  nav a {
+    display: block;
+    line-height: 0;
+    transition: color 0.15s;
+  }
+  nav a:hover,
+  nav a:focus-visible {
     color: var(--accent);
   }
 </style>
