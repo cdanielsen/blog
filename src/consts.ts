@@ -15,11 +15,21 @@ export const NAV_LINKS: { label: string; href: string }[] = [
   { label: "rss", href: "/rss.xml" },
 ]
 
-export const SOCIAL_LINKS: { label: string; href: string }[] = [
-  { label: "github", href: "https://github.com/cdanielsen" },
-  { label: "linkedin", href: "https://linkedin.com/in/christiandanielsen" },
-  { label: "dev.to", href: "https://dev.to/cdanielsen" },
-  { label: "email", href: "mailto:ckdanielsen@gmail.com" },
+// Shown as icons in the footer; label is the link's accessible name.
+// Icons live in src/components/SocialIcon.astro.
+export const SOCIAL_LINKS: {
+  label: string
+  href: string
+  icon: "github" | "linkedin" | "devto" | "email"
+}[] = [
+  { label: "GitHub", href: "https://github.com/cdanielsen", icon: "github" },
+  {
+    label: "LinkedIn",
+    href: "https://linkedin.com/in/christiandanielsen",
+    icon: "linkedin",
+  },
+  { label: "dev.to", href: "https://dev.to/cdanielsen", icon: "devto" },
+  { label: "Email", href: "mailto:ckdanielsen@gmail.com", icon: "email" },
 ]
 
 export const ADMIREES: [name: string, href: string][] = [
