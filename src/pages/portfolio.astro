@@ -54,6 +54,7 @@ const formatDate = (iso: string) =>
               <picture>
                 {p.hasLightMedia && (
                   <source
+                    data-light
                     media="(prefers-color-scheme: light)"
                     srcset={`/portfolio/${p.media}-wide-light.webp`}
                     type="image/webp"
@@ -88,6 +89,7 @@ const formatDate = (iso: string) =>
               >
                 {p.hasLightMedia && (
                   <source
+                    data-light
                     media="(prefers-color-scheme: light)"
                     src={`/portfolio/${p.media}-light.mp4`}
                     type="video/mp4"
@@ -157,11 +159,17 @@ const formatDate = (iso: string) =>
 <script>
   // Recordings autoplay muted, like a GIF. With reduced motion requested,
   // hold them on the poster frame and give them controls instead.
-  // Apps with a light theme have a light recording: its <source> is picked by
-  // media query on load; the poster and a live theme change are handled here.
+  // Apps with a light theme have light media, marked data-light. Their media
+  // queries follow the system setting (enough without JavaScript); here they
+  // follow the site's theme instead, which the header toggle can override.
   const reduce = matchMedia("(prefers-reduced-motion: reduce)")
-  const light = matchMedia("(prefers-color-scheme: light)")
+  const systemLight = matchMedia("(prefers-color-scheme: light)")
   const videos = document.querySelectorAll<HTMLVideoElement>("video.screen")
+  const lightSources =
+    document.querySelectorAll<HTMLSourceElement>("source[data-light]")
+  const isLight = () =>
+    (document.documentElement.dataset.theme ??
+      (systemLight.matches ? "light" : "dark")) === "light"
 
   const play = (v: HTMLVideoElement) => {
     v.controls = reduce.matches
@@ -169,26 +177,27 @@ const formatDate = (iso: string) =>
     else v.play().catch(() => {})
   }
 
-  const setPoster = (v: HTMLVideoElement) => {
-    const lightPoster = v.dataset.posterLight
-    if (!lightPoster) return
-    v.dataset.posterDark ??= v.poster
-    v.poster = light.matches ? lightPoster : v.dataset.posterDark
+  let shownLight = systemLight.matches // what the media queries picked
+  const applyTheme = () => {
+    const light = isLight()
+    for (const s of lightSources) s.media = light ? "all" : "not all"
+    for (const v of videos) {
+      const lightPoster = v.dataset.posterLight
+      if (!lightPoster) continue
+      v.dataset.posterDark ??= v.poster
+      v.poster = light ? lightPoster : v.dataset.posterDark
+      if (light !== shownLight) {
+        v.load() // re-picks the <source>
+        play(v)
+      }
+    }
+    shownLight = light
   }
 
-  for (const v of videos) {
-    setPoster(v)
-    play(v)
-  }
+  applyTheme()
+  videos.forEach(play)
   reduce.addEventListener("change", () => videos.forEach(play))
-  light.addEventListener("change", () => {
-    for (const v of videos) {
-      if (!v.dataset.posterLight) continue
-      setPoster(v)
-      v.load() // re-picks the <source> for the new color scheme
-      play(v)
-    }
-  })
+  document.addEventListener("themechange", applyTheme)
 </script>
 
 <style>
@@ -214,14 +223,12 @@ const formatDate = (iso: string) =>
     --frame-text: #8b8b9e;
     --screen-bg: #0b0b0f;
   }
-  @media (prefers-color-scheme: light) {
-    .panel.has-light {
-      --frame-bg: #ffffff;
-      --frame-rule: #e3e3ea;
-      --frame-dot: #c9c9d3;
-      --frame-text: #5c5c6e;
-      --screen-bg: #ffffff;
-    }
+  .panel.has-light {
+    --frame-bg: light-dark(#ffffff, #050507);
+    --frame-rule: light-dark(#e3e3ea, #1c1c24);
+    --frame-dot: light-dark(#c9c9d3, #3a3a46);
+    --frame-text: light-dark(#5c5c6e, #8b8b9e);
+    --screen-bg: light-dark(#ffffff, #0b0b0f);
   }
   .device {
     padding: 6px;

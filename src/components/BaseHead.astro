@@ -31,6 +31,44 @@ const canonical = new URL(Astro.url.pathname, Astro.site)
   content="#ffffff"
   media="(prefers-color-scheme: light)"
 />
+<script is:inline>
+  // Runs before first paint: apply the stored theme choice, else the system's.
+  // The header toggle calls window.__theme.set().
+  ;(() => {
+    const root = document.documentElement
+    const mq = matchMedia("(prefers-color-scheme: light)")
+    const system = () => (mq.matches ? "light" : "dark")
+    const stored = () => {
+      try {
+        const t = localStorage.getItem("theme")
+        return t === "light" || t === "dark" ? t : null
+      } catch {
+        return null
+      }
+    }
+    const apply = (theme) => {
+      root.dataset.theme = theme
+      for (const m of document.querySelectorAll('meta[name="theme-color"]'))
+        m.content = theme === "light" ? "#ffffff" : "#0b0b0f"
+      document.dispatchEvent(new CustomEvent("themechange", { detail: theme }))
+    }
+    window.__theme = {
+      // Choosing the system's own theme clears the stored choice, so the
+      // site goes back to following the system.
+      set(theme) {
+        try {
+          if (theme === system()) localStorage.removeItem("theme")
+          else localStorage.setItem("theme", theme)
+        } catch {}
+        apply(theme)
+      },
+    }
+    mq.addEventListener("change", () => {
+      if (!stored()) apply(system())
+    })
+    apply(stored() ?? system())
+  })()
+</script>
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
