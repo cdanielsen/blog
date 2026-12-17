@@ -15,8 +15,10 @@ export type Project = {
    */
   saved: Measurement
   /**
-   * Basename of the recording and poster in public/portfolio/. Apps with a
-   * light theme also have a `<media>-light` pair, shown in light mode.
+   * Basename of the files in public/portfolio/: `<media>.mp4` (phone
+   * recording, 390×844), `<media>.webp` (its poster) and `<media>-wide.webp`
+   * (a 1280×800 desktop screenshot shown behind it). Apps with a light theme
+   * can also have a `<media>-light` recording and poster, shown in light mode.
    */
   media: string
   hasLightMedia?: boolean

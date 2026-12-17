@@ -39,31 +39,52 @@ const formatDate = (iso: string) =>
       const scoresLabel = scores.map(([, full, s]) => `${full} ${s}`).join(", ")
       return (
         <article class="panel grid-panel">
-          <div class="device">
-            <video
-              class="screen"
-              poster={`/portfolio/${p.media}.webp`}
-              data-poster-light={
-                p.hasLightMedia ? `/portfolio/${p.media}-light.webp` : undefined
-              }
-              width="390"
-              height="844"
-              autoplay
-              muted
-              loop
-              playsinline
-              preload="metadata"
-              aria-label={`Screen recording of ${p.name} in use`}
-            >
-              {p.hasLightMedia && (
-                <source
-                  media="(prefers-color-scheme: light)"
-                  src={`/portfolio/${p.media}-light.mp4`}
-                  type="video/mp4"
-                />
-              )}
-              <source src={`/portfolio/${p.media}.mp4`} type="video/mp4" />
-            </video>
+          <div class="stage">
+            <figure class="browser">
+              <div class="bar" aria-hidden="true">
+                <span class="dots">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </span>
+                <span class="url">{new URL(p.live).host}</span>
+              </div>
+              <img
+                src={`/portfolio/${p.media}-wide.webp`}
+                width="1280"
+                height="800"
+                alt={`${p.name} in a desktop browser`}
+                loading="lazy"
+              />
+            </figure>
+            <div class="device">
+              <video
+                class="screen"
+                poster={`/portfolio/${p.media}.webp`}
+                data-poster-light={
+                  p.hasLightMedia
+                    ? `/portfolio/${p.media}-light.webp`
+                    : undefined
+                }
+                width="390"
+                height="844"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                aria-label={`Screen recording of ${p.name} in use`}
+              >
+                {p.hasLightMedia && (
+                  <source
+                    media="(prefers-color-scheme: light)"
+                    src={`/portfolio/${p.media}-light.mp4`}
+                    type="video/mp4"
+                  />
+                )}
+                <source src={`/portfolio/${p.media}.mp4`} type="video/mp4" />
+              </video>
+            </div>
           </div>
           <div class="spec">
             <h2>
@@ -168,15 +189,13 @@ const formatDate = (iso: string) =>
   }
   .panel {
     display: grid;
-    grid-template-columns: 170px minmax(0, 1fr);
-    gap: 32px;
+    gap: 28px;
     padding: 28px;
     margin-bottom: 28px;
   }
   /* A dark bezel in both themes, so dark-only apps read as a phone screen
      on the light theme rather than a dark block */
   .device {
-    align-self: start;
     padding: 6px;
     background: #050507;
     border: 1px solid var(--rule);
@@ -276,11 +295,71 @@ const formatDate = (iso: string) =>
   }
   @media (max-width: 640px) {
     .panel {
-      grid-template-columns: minmax(0, 1fr);
       padding: 20px;
     }
-    .device {
-      width: 170px;
+  }
+
+  /* The phone recording overlaps a desktop screenshot in a browser frame,
+     so the apps read as responsive rather than phone-only. Both are sized in
+     percentages, so the composition just scales down on small screens. */
+  .stage {
+    display: grid;
+  }
+  .stage > * {
+    grid-area: 1 / 1;
+  }
+  .browser {
+    align-self: start;
+    justify-self: start;
+    width: 82%;
+    margin: 0;
+    background: #050507;
+    border: 1px solid var(--rule);
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-bottom: 1px solid #1c1c24;
+  }
+  .dots {
+    display: flex;
+    gap: 4px;
+  }
+  .dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #3a3a46;
+  }
+  .url {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.4;
+    color: #8b8b9e;
+  }
+  .browser img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .stage .device {
+    justify-self: end;
+    width: 23%;
+    margin-top: 10%;
+  }
+  @media (max-width: 640px) {
+    .browser {
+      width: 88%;
+    }
+    .stage .device {
+      width: 32%;
     }
   }
 </style>
