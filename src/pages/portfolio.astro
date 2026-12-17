@@ -2,6 +2,17 @@
 import Layout from "../layouts/Layout.astro"
 import { getMeasurements, reportUrl } from "../lib/lighthouse"
 import { PROJECTS, SAVED_DATE } from "../lib/projects"
+import { createHash } from "node:crypto"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
+// Media URLs carry a fingerprint of the file, so a re-recorded file gets a
+// new URL and browsers can't keep showing a cached old copy.
+const media = (file: string) => {
+  const bytes = readFileSync(join(process.cwd(), "public/portfolio", file))
+  const v = createHash("sha1").update(bytes).digest("hex").slice(0, 8)
+  return `/portfolio/${file}?v=${v}`
+}
 
 const results = await getMeasurements(
   PROJECTS.map((p) => ({
@@ -56,12 +67,12 @@ const formatDate = (iso: string) =>
                   <source
                     data-light
                     media="(prefers-color-scheme: light)"
-                    srcset={`/portfolio/${p.media}-wide-light.webp`}
+                    srcset={media(`${p.media}-wide-light.webp`)}
                     type="image/webp"
                   />
                 )}
                 <img
-                  src={`/portfolio/${p.media}-wide.webp`}
+                  src={media(`${p.media}-wide.webp`)}
                   width="1280"
                   height="800"
                   alt={`${p.name} in a desktop browser`}
@@ -72,11 +83,9 @@ const formatDate = (iso: string) =>
             <div class="device">
               <video
                 class="screen"
-                poster={`/portfolio/${p.media}.webp`}
+                poster={media(`${p.media}.webp`)}
                 data-poster-light={
-                  p.hasLightMedia
-                    ? `/portfolio/${p.media}-light.webp`
-                    : undefined
+                  p.hasLightMedia ? media(`${p.media}-light.webp`) : undefined
                 }
                 width="390"
                 height="844"
@@ -91,11 +100,11 @@ const formatDate = (iso: string) =>
                   <source
                     data-light
                     media="(prefers-color-scheme: light)"
-                    src={`/portfolio/${p.media}-light.mp4`}
+                    src={media(`${p.media}-light.mp4`)}
                     type="video/mp4"
                   />
                 )}
-                <source src={`/portfolio/${p.media}.mp4`} type="video/mp4" />
+                <source src={media(`${p.media}.mp4`)} type="video/mp4" />
               </video>
             </div>
           </div>
