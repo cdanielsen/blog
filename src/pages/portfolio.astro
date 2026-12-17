@@ -38,7 +38,9 @@ const formatDate = (iso: string) =>
       ] as const
       const scoresLabel = scores.map(([, full, s]) => `${full} ${s}`).join(", ")
       return (
-        <article class="panel grid-panel">
+        <article
+          class:list={["panel", "grid-panel", { "has-light": p.hasLightMedia }]}
+        >
           <div class="stage">
             <figure class="browser">
               <div class="bar" aria-hidden="true">
@@ -49,13 +51,22 @@ const formatDate = (iso: string) =>
                 </span>
                 <span class="url">{new URL(p.live).host}</span>
               </div>
-              <img
-                src={`/portfolio/${p.media}-wide.webp`}
-                width="1280"
-                height="800"
-                alt={`${p.name} in a desktop browser`}
-                loading="lazy"
-              />
+              <picture>
+                {p.hasLightMedia && (
+                  <source
+                    media="(prefers-color-scheme: light)"
+                    srcset={`/portfolio/${p.media}-wide-light.webp`}
+                    type="image/webp"
+                  />
+                )}
+                <img
+                  src={`/portfolio/${p.media}-wide.webp`}
+                  width="1280"
+                  height="800"
+                  alt={`${p.name} in a desktop browser`}
+                  loading="lazy"
+                />
+              </picture>
             </figure>
             <div class="device">
               <video
@@ -193,11 +204,28 @@ const formatDate = (iso: string) =>
     padding: 28px;
     margin-bottom: 28px;
   }
-  /* A dark bezel in both themes, so dark-only apps read as a phone screen
-     on the light theme rather than a dark block */
+  /* Frame colors for the phone bezel and browser frame: dark by default, so a
+     dark-only app reads as a screen on the light theme rather than a dark
+     block. Apps with light media get light frames in light mode. */
+  .panel {
+    --frame-bg: #050507;
+    --frame-rule: #1c1c24;
+    --frame-dot: #3a3a46;
+    --frame-text: #8b8b9e;
+    --screen-bg: #0b0b0f;
+  }
+  @media (prefers-color-scheme: light) {
+    .panel.has-light {
+      --frame-bg: #ffffff;
+      --frame-rule: #e3e3ea;
+      --frame-dot: #c9c9d3;
+      --frame-text: #5c5c6e;
+      --screen-bg: #ffffff;
+    }
+  }
   .device {
     padding: 6px;
-    background: #050507;
+    background: var(--frame-bg);
     border: 1px solid var(--rule);
     clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
   }
@@ -206,7 +234,7 @@ const formatDate = (iso: string) =>
     width: 100%;
     height: auto;
     aspect-ratio: 390 / 844;
-    background: #0b0b0f;
+    background: var(--screen-bg);
   }
   h2 {
     margin: 0 0 6px;
@@ -313,7 +341,7 @@ const formatDate = (iso: string) =>
     justify-self: start;
     width: 82%;
     margin: 0;
-    background: #050507;
+    background: var(--frame-bg);
     border: 1px solid var(--rule);
     clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
   }
@@ -322,7 +350,7 @@ const formatDate = (iso: string) =>
     align-items: center;
     gap: 10px;
     padding: 6px 10px;
-    border-bottom: 1px solid #1c1c24;
+    border-bottom: 1px solid var(--frame-rule);
   }
   .dots {
     display: flex;
@@ -332,7 +360,7 @@ const formatDate = (iso: string) =>
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #3a3a46;
+    background: var(--frame-dot);
   }
   .url {
     min-width: 0;
@@ -342,7 +370,7 @@ const formatDate = (iso: string) =>
     font-family: var(--font-mono);
     font-size: 10px;
     line-height: 1.4;
-    color: #8b8b9e;
+    color: var(--frame-text);
   }
   .browser img {
     display: block;
